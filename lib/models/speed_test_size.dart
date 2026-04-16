@@ -1,0 +1,5 @@
+enum SpeedTestSize {
+  small,
+  medium,
+}
+

@@ -1,0 +1,5 @@
+enum DiagnosticMode {
+  quick,
+  detailed,
+}
+
