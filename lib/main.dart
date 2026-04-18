@@ -1248,11 +1248,25 @@ class _HomeScreenState extends State<HomeScreen>
         );
       }
 
+      final latinFont = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/NotoSans-Regular.ttf'),
+      );
+      final arabicFont = pw.Font.ttf(
+        await rootBundle.load('assets/fonts/NotoSansArabic-Regular.ttf'),
+      );
+
       doc.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4,
+          theme: pw.ThemeData.withFont(
+            base: latinFont,
+            bold: latinFont,
+            italic: latinFont,
+            boldItalic: latinFont,
+            fontFallback: [arabicFont],
+          ),
           build: (context) {
-            return pw.Container(
+            final page = pw.Container(
               decoration: const pw.BoxDecoration(
                 gradient: pw.LinearGradient(
                   colors: [
@@ -1309,192 +1323,198 @@ class _HomeScreenState extends State<HomeScreen>
                     children: [
                       pw.SizedBox(height: 78),
 
-                  // Summary card
-                  pw.Container(
-                    padding: const pw.EdgeInsets.all(14),
-                    decoration: pw.BoxDecoration(
-                      color: PdfColors.white,
-                      borderRadius: pw.BorderRadius.circular(18),
-                      border: pw.Border.all(
-                        color: const PdfColor.fromInt(0x22000000),
-                      ),
-                    ),
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text(
-                          isAr ? 'الملخص' : 'Summary',
-                          style: pw.TextStyle(
-                            fontSize: 12,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.blue900,
+                      // Summary card
+                      pw.Container(
+                        padding: const pw.EdgeInsets.all(14),
+                        decoration: pw.BoxDecoration(
+                          color: PdfColors.white,
+                          borderRadius: pw.BorderRadius.circular(18),
+                          border: pw.Border.all(
+                            color: const PdfColor.fromInt(0x22000000),
                           ),
                         ),
-                        pw.SizedBox(height: 6),
-                        pw.Text(
-                          (isAr ? 'الشبكة: ' : 'Network: ') +
-                              r.connectionLabel,
-                          style: pw.TextStyle(
-                            fontSize: 10,
-                            color: PdfColors.blueGrey800,
-                          ),
-                        ),
-                        pw.Text(
-                          (isAr ? 'السيرفر: ' : 'Server: ') + r.serverName,
-                          style: pw.TextStyle(
-                            fontSize: 10,
-                            color: PdfColors.blueGrey800,
-                          ),
-                        ),
-                        pw.SizedBox(height: 4),
-                        pw.Container(
-                          padding: const pw.EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: pw.BoxDecoration(
-                            color: r.internetReachable
-                                ? const PdfColor.fromInt(0xFFE6F9EE)
-                                : const PdfColor.fromInt(0xFFFDE4E4),
-                            borderRadius: pw.BorderRadius.circular(999),
-                          ),
-                          child: pw.Text(
-                            (isAr ? 'حالة الإنترنت: ' : 'Internet: ') +
-                                (r.internetReachable
-                                    ? (isAr ? 'يعمل' : 'OK')
-                                    : (isAr ? 'لا يعمل' : 'Not reachable')),
-                            style: pw.TextStyle(
-                              fontSize: 10,
-                              fontWeight: pw.FontWeight.bold,
-                              color: r.internetReachable
-                                  ? PdfColors.green900
-                                  : PdfColors.red900,
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              isAr ? 'الملخص' : 'Summary',
+                              style: pw.TextStyle(
+                                fontSize: 12,
+                                fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.blue900,
+                              ),
                             ),
-                          ),
+                            pw.SizedBox(height: 6),
+                            pw.Text(
+                              (isAr ? 'الشبكة: ' : 'Network: ') +
+                                  r.connectionLabel,
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.blueGrey800,
+                              ),
+                            ),
+                            pw.Text(
+                              (isAr ? 'السيرفر: ' : 'Server: ') + r.serverName,
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.blueGrey800,
+                              ),
+                            ),
+                            pw.SizedBox(height: 4),
+                            pw.Container(
+                              padding: const pw.EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: pw.BoxDecoration(
+                                color: r.internetReachable
+                                    ? const PdfColor.fromInt(0xFFE6F9EE)
+                                    : const PdfColor.fromInt(0xFFFDE4E4),
+                                borderRadius: pw.BorderRadius.circular(999),
+                              ),
+                              child: pw.Text(
+                                (isAr ? 'حالة الإنترنت: ' : 'Internet: ') +
+                                    (r.internetReachable
+                                        ? (isAr ? 'يعمل' : 'OK')
+                                        : (isAr ? 'لا يعمل' : 'Not reachable')),
+                                style: pw.TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: pw.FontWeight.bold,
+                                  color: r.internetReachable
+                                      ? PdfColors.green900
+                                      : PdfColors.red900,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-
-                  pw.SizedBox(height: 16),
-
-                  // Metrics row
-                  pw.Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      chip(isAr ? 'Ping' : 'Ping', ping),
-                      chip('Jitter', jitter),
-                      chip('Loss', loss),
-                      chip(isAr ? 'تحمـيل (Mbps)' : 'Down (Mbps)', down),
-                      chip(isAr ? 'رفع (Mbps)' : 'Up (Mbps)', up),
-                    ],
-                  ),
-
-                  pw.SizedBox(height: 18),
-
-                  // Quality section
-                  pw.Container(
-                    padding: const pw.EdgeInsets.all(12),
-                    decoration: pw.BoxDecoration(
-                      color: PdfColors.white,
-                      borderRadius: pw.BorderRadius.circular(14),
-                      border: pw.Border.all(
-                        color: const PdfColor.fromInt(0x22000000),
                       ),
-                    ),
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Text(
-                          isAr ? 'جودة الاتصال' : 'Quality',
-                          style: pw.TextStyle(
-                            fontSize: 11,
-                            fontWeight: pw.FontWeight.bold,
-                            color: PdfColors.blue900,
+
+                      pw.SizedBox(height: 16),
+
+                      // Metrics row
+                      pw.Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          chip(isAr ? 'Ping' : 'Ping', ping),
+                          chip('Jitter', jitter),
+                          chip('Loss', loss),
+                          chip(isAr ? 'تحمـيل (Mbps)' : 'Down (Mbps)', down),
+                          chip(isAr ? 'رفع (Mbps)' : 'Up (Mbps)', up),
+                        ],
+                      ),
+
+                      pw.SizedBox(height: 18),
+
+                      // Quality section
+                      pw.Container(
+                        padding: const pw.EdgeInsets.all(12),
+                        decoration: pw.BoxDecoration(
+                          color: PdfColors.white,
+                          borderRadius: pw.BorderRadius.circular(14),
+                          border: pw.Border.all(
+                            color: const PdfColor.fromInt(0x22000000),
                           ),
                         ),
-                        pw.SizedBox(height: 4),
-                        pw.Text(
-                          (isAr ? 'البث: ' : 'Streaming: ') + streaming,
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              isAr ? 'جودة الاتصال' : 'Quality',
+                              style: pw.TextStyle(
+                                fontSize: 11,
+                                fontWeight: pw.FontWeight.bold,
+                                color: PdfColors.blue900,
+                              ),
+                            ),
+                            pw.SizedBox(height: 4),
+                            pw.Text(
+                              (isAr ? 'البث: ' : 'Streaming: ') + streaming,
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.blueGrey800,
+                              ),
+                            ),
+                            pw.Text(
+                              (isAr ? 'الألعاب: ' : 'Gaming: ') + gaming,
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.blueGrey800,
+                              ),
+                            ),
+                            pw.Text(
+                              '${isAr ? 'الثبات: ' : 'Stability: '}$stability/10',
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.blueGrey800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      pw.SizedBox(height: 18),
+
+                      // Notes
+                      pw.Text(
+                        isAr ? 'ملاحظات' : 'Notes',
+                        style: pw.TextStyle(
+                          fontSize: 12,
+                          fontWeight: pw.FontWeight.bold,
+                          color: PdfColors.white,
+                        ),
+                      ),
+                      pw.SizedBox(height: 6),
+                      pw.Bullet(
+                        text: isAr
+                            ? 'تم إنشاء هذا التقرير باستخدام تطبيق WiFi Doctor لقياس جودة الاتصال.'
+                            : 'This report was generated by the WiFi Doctor app.',
+                        style: pw.TextStyle(
+                          fontSize: 10,
+                          color: PdfColors.blueGrey100,
+                        ),
+                      ),
+                      if (!r.dnsOk)
+                        pw.Bullet(
+                          text: isAr
+                              ? 'يبدو أن هناك مشكلة في DNS — قد لا تفتح بعض المواقع.'
+                              : 'DNS appears to be failing or blocked — some sites may not load.',
                           style: pw.TextStyle(
                             fontSize: 10,
-                            color: PdfColors.blueGrey800,
+                            color: PdfColors.blueGrey100,
                           ),
                         ),
-                        pw.Text(
-                          (isAr ? 'الألعاب: ' : 'Gaming: ') + gaming,
+                      if (r.captivePortalSuspected)
+                        pw.Bullet(
+                          text: isAr
+                              ? 'الشبكة تبدو كشبكة عامة تحتاج تسجيل دخول (Captive Portal).'
+                              : 'This looks like a captive-portal Wi‑Fi that requires sign‑in.',
                           style: pw.TextStyle(
                             fontSize: 10,
-                            color: PdfColors.blueGrey800,
+                            color: PdfColors.blueGrey100,
                           ),
                         ),
-                        pw.Text(
-                          (isAr ? 'الثبات: ' : 'Stability: ') +
-                              '$stability/10',
+                      if (r.vpnActive)
+                        pw.Bullet(
+                          text: isAr
+                              ? 'يوجد VPN فعّال وقد يؤثر على النتائج.'
+                              : 'A VPN is active and may affect results.',
                           style: pw.TextStyle(
                             fontSize: 10,
-                            color: PdfColors.blueGrey800,
+                            color: PdfColors.blueGrey100,
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-
-                  pw.SizedBox(height: 18),
-
-                  // Notes
-                  pw.Text(
-                    isAr ? 'ملاحظات' : 'Notes',
-                    style: pw.TextStyle(
-                      fontSize: 12,
-                      fontWeight: pw.FontWeight.bold,
-                      color: PdfColors.white,
-                    ),
-                  ),
-                  pw.SizedBox(height: 6),
-                  pw.Bullet(
-                    text: isAr
-                        ? 'تم إنشاء هذا التقرير باستخدام تطبيق WiFi Doctor لقياس جودة الاتصال.'
-                        : 'This report was generated by the WiFi Doctor app.',
-                    style: pw.TextStyle(
-                      fontSize: 10,
-                      color: PdfColors.blueGrey100,
-                    ),
-                  ),
-                  if (!r.dnsOk)
-                    pw.Bullet(
-                      text: isAr
-                          ? 'يبدو أن هناك مشكلة في DNS — قد لا تفتح بعض المواقع.'
-                          : 'DNS appears to be failing or blocked — some sites may not load.',
-                      style: pw.TextStyle(
-                        fontSize: 10,
-                        color: PdfColors.blueGrey100,
-                      ),
-                    ),
-                  if (r.captivePortalSuspected)
-                    pw.Bullet(
-                      text: isAr
-                          ? 'الشبكة تبدو كشبكة عامة تحتاج تسجيل دخول (Captive Portal).'
-                          : 'This looks like a captive-portal Wi‑Fi that requires sign‑in.',
-                      style: pw.TextStyle(
-                        fontSize: 10,
-                        color: PdfColors.blueGrey100,
-                      ),
-                    ),
-                  if (r.vpnActive)
-                    pw.Bullet(
-                      text: isAr
-                          ? 'يوجد VPN فعّال وقد يؤثر على النتائج.'
-                          : 'A VPN is active and may affect results.',
-                      style: pw.TextStyle(
-                        fontSize: 10,
-                        color: PdfColors.blueGrey100,
-                      ),
-                    ),
                     ],
                   ),
                 ],
               ),
             );
+
+            return isAr
+                ? pw.Directionality(
+                    textDirection: pw.TextDirection.rtl,
+                    child: page,
+                  )
+                : page;
           },
         ),
       );
